@@ -2,9 +2,14 @@
 
 use Ekstremedia\LaravelYouTube\Exceptions\UploadException;
 use Ekstremedia\LaravelYouTube\Exceptions\YouTubeAuthException;
+use Ekstremedia\LaravelYouTube\Exceptions\YouTubeException;
+use Ekstremedia\LaravelYouTube\Http\Controllers\AuthController;
 use Ekstremedia\LaravelYouTube\Models\YouTubeToken;
+use Ekstremedia\LaravelYouTube\Models\YouTubeVideo;
 use Ekstremedia\LaravelYouTube\Services\AuthService;
+use Ekstremedia\LaravelYouTube\Services\TokenManager;
 use Ekstremedia\LaravelYouTube\Services\YouTubeService;
+use Google\Client;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -41,7 +46,7 @@ describe('Token Revocation Authorization', function () {
         Auth::setUser($user2);
 
         // Test the authorization check in the controller directly
-        $controller = app(\Ekstremedia\LaravelYouTube\Http\Controllers\AuthController::class);
+        $controller = app(AuthController::class);
 
         // Manually call the authorization check logic
         $shouldThrowException = $token->user_id !== null && $token->user_id !== $user2->id;
@@ -60,12 +65,12 @@ describe('Token Revocation Authorization', function () {
         $this->actingAs($user);
 
         // Mock the auth service and token manager
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\AuthService::class)
+        $this->mock(AuthService::class)
             ->shouldReceive('revokeToken')
             ->once()
             ->andReturn(true);
 
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\TokenManager::class)
+        $this->mock(TokenManager::class)
             ->shouldReceive('getAccessToken')
             ->once()
             ->andReturn('test-access-token')
@@ -93,12 +98,12 @@ describe('Token Revocation Authorization', function () {
         $this->actingAs($user);
 
         // Mock the services
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\AuthService::class)
+        $this->mock(AuthService::class)
             ->shouldReceive('revokeToken')
             ->once()
             ->andReturn(true);
 
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\TokenManager::class)
+        $this->mock(TokenManager::class)
             ->shouldReceive('getAccessToken')
             ->once()
             ->andReturn('test-access-token')
@@ -145,7 +150,7 @@ describe('OAuth CSRF Protection', function () {
         Session::put('youtube_oauth_state', 'valid-state');
 
         // Mock the Google Client
-        $mockClient = Mockery::mock(\Google\Client::class);
+        $mockClient = Mockery::mock(Client::class);
         $mockClient->shouldReceive('fetchAccessTokenWithAuthCode')
             ->once()
             ->with('test-code')
@@ -196,7 +201,7 @@ describe('OAuth Callback Session Validation', function () {
         Session::put('youtube_oauth_state', 'valid-state');
 
         // Mock the services
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\AuthService::class)
+        $this->mock(AuthService::class)
             ->shouldReceive('exchangeCode')
             ->once()
             ->andReturn([
@@ -213,7 +218,7 @@ describe('OAuth Callback Session Validation', function () {
                 'thumbnail' => 'https://example.com/thumb.jpg',
             ]);
 
-        $this->mock(\Ekstremedia\LaravelYouTube\Services\TokenManager::class)
+        $this->mock(TokenManager::class)
             ->shouldReceive('storeToken')
             ->once()
             ->andReturn(YouTubeToken::factory()->create());
@@ -439,10 +444,10 @@ describe('Video File Validation', function () {
                 throw $e;
             }
             // Other errors (like API errors) are expected in tests
-        } catch (\Ekstremedia\LaravelYouTube\Exceptions\YouTubeException $e) {
+        } catch (YouTubeException $e) {
             // YouTube API errors are expected (we're not authenticated)
             // This means validation passed
-        } catch (\Google_Service_Exception $e) {
+        } catch (Google_Service_Exception $e) {
             // Google API errors are also expected
             // This means validation passed
         }
@@ -461,7 +466,7 @@ describe('Mass Assignment Protection', function () {
             'view_count' => 9999999, // Attempt to override
         ];
 
-        $video = new \Ekstremedia\LaravelYouTube\Models\YouTubeVideo($data);
+        $video = new YouTubeVideo($data);
 
         // These fields should be protected (not set)
         expect($video->user_id)->toBeNull()

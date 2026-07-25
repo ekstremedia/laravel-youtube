@@ -35,7 +35,7 @@ describe('Token Storage and Retrieval', function () {
         $token = $tokenManager->storeToken($tokenData, $channelInfo, $user->id);
 
         // Tokens should be encrypted in database
-        $rawToken = \DB::table('youtube_tokens')->where('id', $token->id)->first();
+        $rawToken = DB::table('youtube_tokens')->where('id', $token->id)->first();
 
         expect($rawToken->access_token)->not->toBe('secret-access-token')
             ->and($rawToken->refresh_token)->not->toBe('secret-refresh-token');

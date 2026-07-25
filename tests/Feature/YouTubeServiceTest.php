@@ -6,6 +6,7 @@ use Ekstremedia\LaravelYouTube\Models\YouTubeVideo;
 use Ekstremedia\LaravelYouTube\Services\AuthService;
 use Ekstremedia\LaravelYouTube\Services\TokenManager;
 use Ekstremedia\LaravelYouTube\Services\YouTubeService;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 
@@ -156,7 +157,7 @@ describe('YouTube Video Model', function () {
             'token_id' => $token->id,
         ]);
 
-        expect($video->user)->toBeInstanceOf(\Illuminate\Foundation\Auth\User::class)
+        expect($video->user)->toBeInstanceOf(User::class)
             ->and($video->token)->toBeInstanceOf(YouTubeToken::class)
             ->and($video->user->id)->toBe($user->id)
             ->and($video->token->id)->toBe($token->id);

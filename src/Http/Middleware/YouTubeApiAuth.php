@@ -13,7 +13,7 @@ class YouTubeApiAuth
      *
      * Supports both Laravel Sanctum/Passport authentication and API key authentication
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {

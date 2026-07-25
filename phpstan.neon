@@ -15,5 +15,9 @@ parameters:
         - '#Unsafe usage of new static\(\)#'
         # Google MediaFileUpload accepts null for data parameter
         - '#Parameter \#4 \$data of class Google\\Http\\MediaFileUpload constructor expects string, null given#'
+        # Google PlaylistItemSnippet::setPosition() is documented as accepting
+        # string, but the field is a zero-based numeric index and int works
+        # fine at runtime - the vendor docblock is just inaccurate.
+        - '#Parameter \#1 \$position of method Google\\Service\\YouTube\\PlaylistItemSnippet::setPosition\(\) expects string, int given#'
         # Eloquent scope return types
         - '#should return Illuminate\\Database\\Eloquent\\Builder but returns Illuminate\\Database\\Query\\Builder#'

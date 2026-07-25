@@ -13,7 +13,7 @@ class YouTubeWebhookSignature
      *
      * Verifies webhook signatures to ensure requests come from trusted sources
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {

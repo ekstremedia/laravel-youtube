@@ -3,11 +3,15 @@
 namespace Ekstremedia\LaravelYouTube\Models;
 
 use Carbon\Carbon;
+use Ekstremedia\LaravelYouTube\Database\Factories\YouTubeTokenFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User;
 
 class YouTubeToken extends Model
 {
@@ -77,7 +81,7 @@ class YouTubeToken extends Model
     public function user(): BelongsTo
     {
         // Use configured user model or fall back to Illuminate's default
-        $userModel = config('auth.providers.users.model', \Illuminate\Foundation\Auth\User::class);
+        $userModel = config('auth.providers.users.model', User::class);
 
         return $this->belongsTo($userModel);
     }
@@ -149,8 +153,8 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include active tokens.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeActive($query)
     {
@@ -160,8 +164,8 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include expired tokens.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeExpired($query)
     {
@@ -171,9 +175,9 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include tokens expiring soon.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Builder  $query
      * @param  int  $minutes  Minutes until expiration
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @return Builder
      */
     public function scopeExpiringSoon($query, int $minutes = 5)
     {
@@ -183,9 +187,9 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include tokens with errors.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Builder  $query
      */
-    public function scopeWithError($query): \Illuminate\Database\Eloquent\Builder
+    public function scopeWithError($query): Builder
     {
         return $query->whereNotNull('error');
     }
@@ -193,8 +197,8 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include tokens for a specific channel.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeForChannel($query, string $channelId)
     {
@@ -204,8 +208,8 @@ class YouTubeToken extends Model
     /**
      * Scope a query to only include tokens for a specific user.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeForUser($query, int $userId)
     {
@@ -283,10 +287,10 @@ class YouTubeToken extends Model
     /**
      * Create a new factory instance for the model.
      *
-     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     * @return Factory
      */
     protected static function newFactory()
     {
-        return \Ekstremedia\LaravelYouTube\Database\Factories\YouTubeTokenFactory::new();
+        return YouTubeTokenFactory::new();
     }
 }

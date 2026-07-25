@@ -2,6 +2,7 @@
 
 namespace Ekstremedia\LaravelYouTube\Facades;
 
+use Ekstremedia\LaravelYouTube\Services\YouTubeService;
 use Illuminate\Support\Facades\Facade;
 
 /**
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static bool deleteVideo(string $videoId)
  * @method static bool setThumbnail(string $videoId, $thumbnail)
  *
- * @see \Ekstremedia\LaravelYouTube\Services\YouTubeService
+ * @see YouTubeService
  */
 class YouTube extends Facade
 {

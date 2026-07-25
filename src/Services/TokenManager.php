@@ -5,6 +5,7 @@ namespace Ekstremedia\LaravelYouTube\Services;
 use Carbon\Carbon;
 use Ekstremedia\LaravelYouTube\Exceptions\TokenException;
 use Ekstremedia\LaravelYouTube\Models\YouTubeToken;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 
@@ -155,7 +156,7 @@ class TokenManager
      *
      * @param  int  $userId  User ID
      */
-    public function getUserTokens(int $userId): \Illuminate\Support\Collection
+    public function getUserTokens(int $userId): Collection
     {
         return YouTubeToken::where('user_id', $userId)
             ->where('is_active', true)

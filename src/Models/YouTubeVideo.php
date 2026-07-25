@@ -3,10 +3,14 @@
 namespace Ekstremedia\LaravelYouTube\Models;
 
 use Carbon\Carbon;
+use Ekstremedia\LaravelYouTube\Database\Factories\YouTubeVideoFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User;
 
 class YouTubeVideo extends Model
 {
@@ -72,7 +76,7 @@ class YouTubeVideo extends Model
     public function user(): BelongsTo
     {
         // Use configured user model or fall back to Illuminate's default
-        $userModel = config('auth.providers.users.model', \Illuminate\Foundation\Auth\User::class);
+        $userModel = config('auth.providers.users.model', User::class);
 
         return $this->belongsTo($userModel);
     }
@@ -245,8 +249,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include public videos.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopePublic($query)
     {
@@ -256,8 +260,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include private videos.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopePrivate($query)
     {
@@ -267,8 +271,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include unlisted videos.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeUnlisted($query)
     {
@@ -278,8 +282,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include videos from a specific channel.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeFromChannel($query, string $channelId)
     {
@@ -289,8 +293,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include processed videos.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeProcessed($query)
     {
@@ -300,8 +304,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to only include videos being processed.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeProcessing($query)
     {
@@ -311,8 +315,8 @@ class YouTubeVideo extends Model
     /**
      * Scope a query to search videos by title or description.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeSearch($query, string $search)
     {
@@ -359,10 +363,10 @@ class YouTubeVideo extends Model
     /**
      * Create a new factory instance for the model.
      *
-     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     * @return Factory
      */
     protected static function newFactory()
     {
-        return \Ekstremedia\LaravelYouTube\Database\Factories\YouTubeVideoFactory::new();
+        return YouTubeVideoFactory::new();
     }
 }

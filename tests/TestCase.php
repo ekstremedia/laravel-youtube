@@ -3,6 +3,8 @@
 namespace Tests;
 
 use Ekstremedia\LaravelYouTube\YouTubeServiceProvider;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Auth\User;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
@@ -24,7 +26,7 @@ abstract class TestCase extends Orchestra
     /**
      * Get package providers.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return array
      */
     protected function getPackageProviders($app)
@@ -37,7 +39,7 @@ abstract class TestCase extends Orchestra
     /**
      * Define environment setup.
      *
-     * @param  \Illuminate\Foundation\Application  $app
+     * @param  Application  $app
      * @return void
      */
     protected function defineEnvironment($app)
@@ -84,11 +86,11 @@ abstract class TestCase extends Orchestra
     /**
      * Create a test user for authentication testing.
      *
-     * @return \Illuminate\Foundation\Auth\User
+     * @return User
      */
     protected function createTestUser()
     {
-        $user = new class extends \Illuminate\Foundation\Auth\User
+        $user = new class extends User
         {
             protected $table = 'users';
 

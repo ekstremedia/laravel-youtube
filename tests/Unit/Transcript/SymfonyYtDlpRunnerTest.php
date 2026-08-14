@@ -43,3 +43,17 @@ test('a real process that runs and exits non-zero for an ordinary reason is retu
     expect($result->successful())->toBeFalse()
         ->and($result->exitCode)->toBe(3);
 });
+
+test('a real process that exits 1 for an ordinary reason is not misreported as YtDlpUnavailable', function () {
+    // Exit code 1 is an entirely ordinary yt-dlp failure (e.g. "video
+    // unavailable") and must never be treated as "binary missing" - only
+    // Windows' specific "is not recognized as an internal or external
+    // command" stderr text should be, and this process does not print it.
+    $runner = new SymfonyYtDlpRunner('sh');
+
+    $result = $runner->run(['sh', '-c', 'echo "video unavailable" >&2; exit 1'], 5);
+
+    expect($result->successful())->toBeFalse()
+        ->and($result->exitCode)->toBe(1)
+        ->and($result->stderr)->toContain('video unavailable');
+});

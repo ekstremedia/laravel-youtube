@@ -51,3 +51,22 @@ function something()
 {
     // ..
 }
+
+/**
+ * The trimmed, signature-redacted yt-dlp `-J` metadata dump used by the
+ * transcript tests, decoded to an array. Pass $overrides to shallow-merge
+ * in a scenario-specific edit (e.g. a different "subtitles"/
+ * "automatic_captions" map) without touching the committed fixture file.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function ytdlpMetadataFixture(array $overrides = []): array
+{
+    $path = __DIR__ . '/fixtures/transcript/ytdlp_metadata.json';
+
+    /** @var array<string, mixed> $metadata */
+    $metadata = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+    return array_replace($metadata, $overrides);
+}

@@ -44,3 +44,23 @@ test('youtube defaults config is valid', function () {
         ->and($defaults)->toHaveKeys(['privacy_status', 'category_id', 'language'])
         ->and($defaults['privacy_status'])->toBeIn(['private', 'unlisted', 'public']);
 });
+
+test('youtube transcript config has the expected keys and defaults', function () {
+    $transcript = config('youtube.transcript');
+
+    expect($transcript)->toBeArray()
+        ->and($transcript)->toHaveKeys([
+            'binary',
+            'js_runtime',
+            'process_timeout',
+            'http_timeout',
+            'max_duration',
+            'preferred_languages',
+        ])
+        ->and($transcript['binary'])->toBe('yt-dlp')
+        ->and($transcript['js_runtime'])->toBe('node')
+        ->and($transcript['process_timeout'])->toBe(60)
+        ->and($transcript['http_timeout'])->toBe(30)
+        ->and($transcript['max_duration'])->toBe(14400)
+        ->and($transcript['preferred_languages'])->toBe(['nb', 'no', 'nn', 'en']);
+});

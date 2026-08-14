@@ -8,6 +8,10 @@ use Ekstremedia\LaravelYouTube\Http\Middleware\YouTubeRateLimit;
 use Ekstremedia\LaravelYouTube\Services\AuthService;
 use Ekstremedia\LaravelYouTube\Services\TokenManager;
 use Ekstremedia\LaravelYouTube\Services\YouTubeService;
+use Ekstremedia\LaravelYouTube\Transcript\CaptionTrackSelector;
+use Ekstremedia\LaravelYouTube\Transcript\SymfonyYtDlpRunner;
+use Ekstremedia\LaravelYouTube\Transcript\TranscriptFetcher;
+use Ekstremedia\LaravelYouTube\Transcript\YtDlpRunner;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
@@ -53,6 +57,21 @@ class YouTubeServiceProvider extends ServiceProvider
 
         // Register alias for the facade
         $this->app->alias(YouTubeService::class, 'youtube');
+
+        // Register the OAuth-free transcript fetcher and its dependencies
+        $this->app->singleton(YtDlpRunner::class, function ($app) {
+            return new SymfonyYtDlpRunner(
+                (string) $app['config']['youtube.transcript']['binary'],
+            );
+        });
+
+        $this->app->singleton(TranscriptFetcher::class, function ($app) {
+            return new TranscriptFetcher(
+                $app->make(YtDlpRunner::class),
+                new CaptionTrackSelector,
+                $app['config']['youtube.transcript']
+            );
+        });
     }
 
     /**

@@ -19,6 +19,7 @@ A comprehensive Laravel package for YouTube API v3 integration with OAuth2 authe
 - 🎨 **Thumbnail Management** - Custom thumbnail upload support
 - 🎬 **Playlist Operations** - Create, manage, and organize video playlists
 - 💬 **Caption/Subtitle Support** - Upload, manage, and download captions in multiple formats
+- 📝 **OAuth-Free Transcript Fetching** - Read any public video's spoken text via `yt-dlp`, no OAuth needed
 - 📍 **Location & Recording Details** - Geotag videos with coordinates and recording dates
 - 🔄 **Queue Support** - Background video uploads via Laravel jobs
 - 🎯 **Rate Limiting** - Built-in rate limiting to respect API quotas
@@ -41,6 +42,7 @@ A comprehensive Laravel package for YouTube API v3 integration with OAuth2 authe
 - Google API credentials (OAuth 2.0 Client ID)
 - Composer
 - Database (MySQL, PostgreSQL, SQLite)
+- Optional, only for Transcript Fetching (see below): the `yt-dlp` binary and a JavaScript runtime (`node` recommended)
 
 ## 📦 Installation
 
@@ -531,6 +533,127 @@ file_put_contents('captions.srt', $srt);
 // Delete captions
 YouTube::usingDefault()->deleteCaption('caption-id');
 ```
+
+### Transcript Fetching (OAuth-Free)
+
+`YouTube::usingDefault()->downloadCaption()` above uses the Data API v3 `captions.download`
+endpoint, and that endpoint only ever succeeds for videos the **authenticated identity owns** - it
+is useless for reading the spoken text of an arbitrary public video. The `YouTubeTranscript` facade
+is a separate, OAuth-free path built for exactly that: given any public video, it returns manual
+subtitles when the uploader wrote them, or YouTube's auto-generated captions otherwise. No OAuth
+credentials, no `.env` client ID or secret, and no media (audio or video) is ever downloaded - only
+a caption track.
+
+It works by spawning `yt-dlp --js-runtimes node -J --skip-download --no-playlist` once to get the
+video's metadata and a catalog of signed caption-track URLs, then issuing a single plain HTTP `GET`
+for the one chosen track.
+
+#### Prerequisites (install these yourself)
+
+This feature needs two things on the host that are **not** installed by Composer:
+
+1. **The [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) binary**, on `PATH` (or pointed at via
+   `YOUTUBE_YTDLP_BINARY`). yt-dlp is updated frequently because YouTube changes its extraction
+   surface over weeks to months; a binary pinned at install time will quietly degrade, so keep it
+   current with its own self-updater: `yt-dlp -U`.
+2. **A JavaScript runtime.** Without one, yt-dlp prints *"No supported JavaScript runtime could be
+   found. Only deno is enabled by default"* and deprecates extraction. `node` is the runtime this
+   package has verified working, and it must be passed **explicitly** - `node` is not one of
+   yt-dlp's own defaults. That is why `js_runtime` defaults to `node` in `config/youtube.php` and is
+   always passed as `--js-runtimes node` (or whatever `YOUTUBE_YTDLP_JS_RUNTIME` is set to); install
+   `node` alongside `yt-dlp` or the fetch will fail.
+
+#### Usage
+
+```php
+use Ekstremedia\LaravelYouTube\Facades\YouTubeTranscript;
+
+$transcript = YouTubeTranscript::fetch('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+
+// Accepts a bare id too, and an optional language override:
+$transcript = YouTubeTranscript::fetch('dQw4w9WgXcQ', language: 'en');
+
+echo $transcript->title;
+echo $transcript->cues->toPlainText();
+echo $transcript->cues->toSrt();  // SubRip (.srt)
+echo $transcript->cues->toVtt();  // WebVTT (.vtt)
+
+if ($transcript->isGenerated) {
+    // Auto-generated (ASR) captions contain real transcription errors.
+    // A UI presenting this transcript should tell the reader which kind
+    // they are looking at rather than presenting it as an exact record.
+    echo 'Auto-generated captions - may contain errors';
+}
+
+echo $transcript->cues->wordCount();
+echo $transcript->cues->characterCount();
+```
+
+`fetch()` returns a `TranscriptResult`:
+
+| Property | Type | Description |
+|---|---|---|
+| `videoId` | `string` | The resolved 11-character video id |
+| `title` | `string` | Video title |
+| `channel` | `string` | Channel name |
+| `durationSeconds` | `int` | Video duration |
+| `uploadDate` | `string` | Upload date as reported by yt-dlp |
+| `thumbnailUrl` | `string` | Thumbnail URL |
+| `language` | `string` | Language code of the selected caption track |
+| `languageName` | `?string` | Human-readable language name, if yt-dlp reported one |
+| `isGenerated` | `bool` | `true` for auto-generated (ASR) captions, `false` for manual subtitles |
+| `cues` | `CueCollection` | The transcript itself |
+
+`CueCollection` holds an ordered array of `Cue` (`startMs`, `durationMs`, `text`, `endMs()`) and
+exposes `toPlainText()`, `toSrt()`, `toVtt()`, `toArray()`, `wordCount()` and `characterCount()`.
+
+#### Configuration
+
+```php
+// config/youtube.php
+'transcript' => [
+    'binary' => env('YOUTUBE_YTDLP_BINARY', 'yt-dlp'),
+    'js_runtime' => env('YOUTUBE_YTDLP_JS_RUNTIME', 'node'),
+    'process_timeout' => (int) env('YOUTUBE_YTDLP_TIMEOUT', 60),
+    'http_timeout' => (int) env('YOUTUBE_TRANSCRIPT_HTTP_TIMEOUT', 30),
+    'max_duration' => (int) env('YOUTUBE_TRANSCRIPT_MAX_DURATION', 14400), // 4h, 0 = unlimited
+    'preferred_languages' => ['nb', 'no', 'nn', 'en'],
+],
+```
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `YOUTUBE_YTDLP_BINARY` | `yt-dlp` | Binary name or path |
+| `YOUTUBE_YTDLP_JS_RUNTIME` | `node` | Passed as `--js-runtimes <value>` |
+| `YOUTUBE_YTDLP_TIMEOUT` | `60` | Seconds allowed for the yt-dlp subprocess |
+| `YOUTUBE_TRANSCRIPT_HTTP_TIMEOUT` | `30` | Seconds allowed for the caption-track HTTP request |
+| `YOUTUBE_TRANSCRIPT_MAX_DURATION` | `14400` | Refuse videos longer than this many seconds (0 = unlimited) |
+
+#### Exceptions
+
+All extend the package's base `YouTubeException` and live under
+`Ekstremedia\LaravelYouTube\Exceptions\Transcript`:
+
+| Exception | Means |
+|---|---|
+| `InvalidVideoUrl` | The given input is not a bare video id or a recognised YouTube URL |
+| `VideoUnavailable` | The video exists but cannot be transcribed: private, members-only, removed, exceeds `max_duration`, or a live stream still in progress |
+| `NoCaptionsAvailable` | No usable manual subtitles or auto-generated captions exist in a requested or preferred language |
+| `RateLimited` | YouTube returned HTTP 429 for the metadata request or the caption-track download; retry later |
+| `YtDlpUnavailable` | The `yt-dlp` binary itself could not be executed - not installed, not on `PATH`, or not executable |
+| `YtDlpFailed` | `yt-dlp` ran but failed for a reason that doesn't map to a more specific exception above. `getMessage()` deliberately carries no process output; call `stderrTail()` for the last lines of stderr, for logging only - it can contain request internals that should not reach a visitor |
+
+#### Rate limits are real - request one track, cache the result
+
+Measured directly against YouTube: requesting caption tracks with a language glob (rather than one
+specific language) earned `HTTP Error 429: Too Many Requests` on the **third** request. This
+package always requests exactly one caption track per video, never a glob, for that reason - but a
+consuming application calling `fetch()` repeatedly for the same video is exposed to the same limit.
+
+The package deliberately does **no caching of its own** - that decision (TTL, store, invalidation)
+belongs to the consuming application, which knows how often a given transcript actually changes.
+Cache the `TranscriptResult` (or at least its `cues`) aggressively; do not call `fetch()` again for
+a video you have already fetched unless you have a reason to believe the captions changed.
 
 ### Background Jobs & Queues
 

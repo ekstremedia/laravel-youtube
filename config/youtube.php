@@ -213,4 +213,24 @@ return [
         'token_refresh_threshold' => 300, // Refresh tokens 5 minutes before expiry
         'revoke_on_logout' => env('YOUTUBE_REVOKE_ON_LOGOUT', false),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Transcript Fetching
+    |--------------------------------------------------------------------------
+    |
+    | OAuth-free acquisition of a video's spoken text (manual subtitles when
+    | the uploader wrote them, otherwise YouTube's auto-generated captions)
+    | via a single yt-dlp metadata dump and a single caption-track download.
+    | No media is ever downloaded. See src/Transcript/TranscriptFetcher.php.
+    |
+    */
+    'transcript' => [
+        'binary' => env('YOUTUBE_YTDLP_BINARY', 'yt-dlp'),
+        'js_runtime' => env('YOUTUBE_YTDLP_JS_RUNTIME', 'node'),
+        'process_timeout' => (int) env('YOUTUBE_YTDLP_TIMEOUT', 60),
+        'http_timeout' => (int) env('YOUTUBE_TRANSCRIPT_HTTP_TIMEOUT', 30),
+        'max_duration' => (int) env('YOUTUBE_TRANSCRIPT_MAX_DURATION', 14400), // 4h
+        'preferred_languages' => ['nb', 'no', 'nn', 'en'],
+    ],
 ];

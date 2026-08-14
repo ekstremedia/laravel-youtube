@@ -11,6 +11,38 @@ First stable version of Laravel Youtube upload package
 
 ## [Unreleased](https://github.com/ekstremedia/laravel-youtube/compare/v1.1.0 - First version released...HEAD)
 
+## [1.2.0](https://github.com/ekstremedia/laravel-youtube/compare/v1.1.0...v1.2.0) - 2026-08-14
+
+### Added
+
+- **OAuth-Free Transcript Fetching**: New `YouTubeTranscript` facade fetches any public video's
+  spoken text (manual subtitles, or auto-generated captions when the uploader didn't write any)
+  without OAuth credentials. Unlike the existing `captions.download` Data API v3 endpoint, which
+  only ever succeeds for videos the authenticated identity owns, this works for arbitrary public
+  videos.
+- `TranscriptFetcher::fetch(string $input, ?string $language = null): TranscriptResult` - one
+  `yt-dlp` metadata dump plus one HTTP request for a single selected caption track. No audio or
+  video is ever downloaded.
+- `TranscriptResult` DTO (`videoId`, `title`, `channel`, `durationSeconds`, `uploadDate`,
+  `thumbnailUrl`, `language`, `languageName`, `isGenerated`, `cues`).
+- `CueCollection` / `Cue` with `toPlainText()`, `toSrt()`, `toVtt()`, `toArray()`, `wordCount()`
+  and `characterCount()`.
+- `VideoId::parse()` accepts a bare video id or any of YouTube's URL shapes (`watch?v=`,
+  `youtu.be`, `/shorts/`, `/embed/`, `/live/`, `m.`/`music.` hosts).
+- New `transcript` block in `config/youtube.php` (`binary`, `js_runtime`, `process_timeout`,
+  `http_timeout`, `max_duration`, `preferred_languages`), each overridable via
+  `YOUTUBE_YTDLP_BINARY`, `YOUTUBE_YTDLP_JS_RUNTIME`, `YOUTUBE_YTDLP_TIMEOUT`,
+  `YOUTUBE_TRANSCRIPT_HTTP_TIMEOUT`, `YOUTUBE_TRANSCRIPT_MAX_DURATION`.
+- New exceptions under `Ekstremedia\LaravelYouTube\Exceptions\Transcript`: `InvalidVideoUrl`,
+  `VideoUnavailable`, `NoCaptionsAvailable`, `RateLimited`, `YtDlpUnavailable`, `YtDlpFailed`.
+
+### Requirements
+
+- **New runtime prerequisites, not installed by Composer**: the [`yt-dlp`](https://github.com/yt-dlp/yt-dlp)
+  binary, and a JavaScript runtime (`node` recommended - this package passes it explicitly as
+  `--js-runtimes node`, since yt-dlp does not enable it by default). Only needed if you use the new
+  transcript feature; existing OAuth-based functionality is unaffected.
+
 ## [1.0.0](https://github.com/ekstremedia/laravel-youtube/releases/tag/v1.0.0) - 2025-11-12
 
 ### Added

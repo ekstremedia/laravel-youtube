@@ -114,8 +114,10 @@ class YouTubeServiceProvider extends ServiceProvider
         // Load views
         $this->loadViewsFrom(__DIR__ . '/../resources/views', 'youtube');
 
-        // Load routes
-        if (config('youtube.routes.enabled')) {
+        // Load OAuth routes (youtube-authorize, youtube/auth, youtube/callback,
+        // youtube/revoke). These require the SQL-backed token storage below, so
+        // they only load when a consumer has explicitly opted into OAuth.
+        if (config('youtube.oauth.enabled') && config('youtube.routes.enabled')) {
             $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
         }
 
@@ -126,12 +128,17 @@ class YouTubeServiceProvider extends ServiceProvider
                 ClearExpiredTokensCommand::class,
             ]);
 
-            // Schedule token refresh
-            $this->app->booted(function () {
-                $schedule = $this->app->make(Schedule::class);
-                $schedule->command('youtube:refresh-tokens')->hourly();
-                $schedule->command('youtube:clear-expired-tokens')->daily();
-            });
+            // Schedule token refresh, only when OAuth is opted into. Both
+            // commands query the `youtube_tokens` table via a SQL connection;
+            // scheduling them unconditionally breaks any consumer without one
+            // (e.g. a Mongo-only app), throwing every hour on a null PDO.
+            if (config('youtube.oauth.enabled')) {
+                $this->app->booted(function () {
+                    $schedule = $this->app->make(Schedule::class);
+                    $schedule->command('youtube:refresh-tokens')->hourly();
+                    $schedule->command('youtube:clear-expired-tokens')->daily();
+                });
+            }
         }
     }
 }

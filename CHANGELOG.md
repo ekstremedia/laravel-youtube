@@ -11,6 +11,23 @@ First stable version of Laravel Youtube upload package
 
 ## [Unreleased](https://github.com/ekstremedia/laravel-youtube/compare/v1.1.0 - First version released...HEAD)
 
+## [1.3.2](https://github.com/ekstremedia/laravel-youtube/compare/v1.3.1...v1.3.2) - 2026-08-21
+
+### Fixed
+
+- **OAuth routes and token-refresh scheduling are now opt-in**: the service provider used to
+  unconditionally register the OAuth routes (`youtube-authorize`, `youtube/auth`,
+  `youtube/callback`, `youtube/revoke`) and schedule `youtube:refresh-tokens` (hourly) /
+  `youtube:clear-expired-tokens` (daily), regardless of whether the consuming app uses this
+  package's OAuth/token-refresh feature. Both commands query the `youtube_tokens` table via a
+  SQL connection; a consumer with no SQL database (e.g. Mongo-only) got `youtube:refresh-tokens`
+  throwing `Call to a member function prepare() on null` every hour, forever, via the scheduler.
+- New `oauth.enabled` key in `config/youtube.php`, sourced from `YOUTUBE_OAUTH_ENABLED`
+  (default `false`). Both the four OAuth routes (still additionally gated by the pre-existing
+  `routes.enabled`) and the two scheduled commands now only register when this is `true`.
+  Consumers using only the OAuth-free Transcript Fetching / Channel Resolution features need no
+  changes; consumers using OAuth (upload/management) must set `YOUTUBE_OAUTH_ENABLED=true`.
+
 ## [1.3.0](https://github.com/ekstremedia/laravel-youtube/compare/v1.2.1...v1.3.0) - 2026-08-21
 
 ### Added

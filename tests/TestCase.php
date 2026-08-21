@@ -57,6 +57,13 @@ abstract class TestCase extends Orchestra
         $app['config']->set('app.cipher', 'AES-256-CBC');
 
         // Setup YouTube config
+
+        // The test suite exercises OAuth routes, token storage, and the
+        // scheduled refresh/clear-expired-tokens commands, all of which are
+        // opt-in behind this flag (default false) so a consumer with no SQL
+        // connection never gets them registered.
+        $app['config']->set('youtube.oauth.enabled', true);
+
         $app['config']->set('youtube.credentials.client_id', 'test-client-id');
         $app['config']->set('youtube.credentials.client_secret', 'test-client-secret');
         $app['config']->set('youtube.credentials.redirect_uri', '/youtube/callback');

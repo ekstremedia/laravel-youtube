@@ -54,10 +54,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | OAuth / Token Refresh Feature Toggle
+    |--------------------------------------------------------------------------
+    |
+    | This package also ships an OAuth-free path (Transcript fetching, Channel
+    | resolution/uploads listing - see below) that needs no database at all.
+    | The OAuth machinery below it - the `youtube-authorize`/`youtube/auth`/
+    | `youtube/callback`/`youtube/revoke` routes and the scheduled
+    | `youtube:refresh-tokens` (hourly) / `youtube:clear-expired-tokens`
+    | (daily) commands - reads/writes a `youtube_tokens` table via a SQL
+    | connection. A consumer with no SQL connection at all (e.g. a Mongo-only
+    | app) would otherwise get those routes registered and, worse, a
+    | scheduled command failing every hour trying to `prepare()` against a
+    | null PDO connection.
+    |
+    | This flag gates both. It defaults to false: a fresh install of this
+    | package never touches a database it doesn't have. Set
+    | YOUTUBE_OAUTH_ENABLED=true once you've published/run the package's
+    | migrations and configured `credentials` above to opt into OAuth token
+    | storage, refresh, and the routes that drive it.
+    |
+    */
+    'oauth' => [
+        'enabled' => env('YOUTUBE_OAUTH_ENABLED', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Routes Settings
     |--------------------------------------------------------------------------
     |
-    | Configuration for the routes that handle OAuth authentication.
+    | Configuration for the routes that handle OAuth authentication. These
+    | routes are only ever loaded when `oauth.enabled` above is true; this
+    | block additionally lets you disable them (or move/re-guard them) while
+    | still using the OAuth machinery, storage, and scheduled commands.
     |
     | auth_page.middleware: Protect the authorization page and OAuth routes
     |   - Default: ['web', 'auth'] - Requires user to be logged in

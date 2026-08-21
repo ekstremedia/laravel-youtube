@@ -40,9 +40,9 @@ A comprehensive Laravel package for YouTube API v3 integration with OAuth2 authe
 
 - PHP 8.2 or higher
 - Laravel 11.0 or 12.0
-- Google API credentials (OAuth 2.0 Client ID)
 - Composer
-- Database (MySQL, PostgreSQL, SQLite)
+- Only if you opt into OAuth (see below): Google API credentials (OAuth 2.0
+  Client ID) and a database (MySQL, PostgreSQL, SQLite)
 - Optional, only for Transcript Fetching (see below): the `yt-dlp` binary and a JavaScript runtime (`node` recommended)
 
 ## 📦 Installation
@@ -71,7 +71,14 @@ php artisan vendor:publish --provider="EkstreMedia\LaravelYouTube\YouTubeService
 Add the following to your `.env` file:
 
 ```env
-# Required: YouTube OAuth2 Credentials
+# OAuth / Token Refresh Feature Toggle - opt in only if you use OAuth (video
+# upload/management, etc). The OAuth-free Transcript Fetching and Channel
+# Resolution features below don't need this, and it defaults to false so
+# this package never registers OAuth routes or scheduled token-refresh
+# commands against a database that may not exist.
+YOUTUBE_OAUTH_ENABLED=true
+
+# Required if YOUTUBE_OAUTH_ENABLED=true: YouTube OAuth2 Credentials
 YOUTUBE_CLIENT_ID=your-client-id-here
 YOUTUBE_CLIENT_SECRET=your-client-secret-here
 YOUTUBE_REDIRECT_URI=https://yourdomain.com/youtube/callback
@@ -956,7 +963,13 @@ php artisan youtube:sync-videos --video-id=abc123
 
 ## 🔄 Scheduled Tasks
 
-Add to your `app/Console/Kernel.php`:
+`youtube:refresh-tokens` (hourly) and `youtube:clear-expired-tokens` (daily) are
+auto-registered onto Laravel's scheduler by the package's service provider, but
+only when `YOUTUBE_OAUTH_ENABLED=true` (see [Requirements](#-requirements)/[Step
+3](#step-3-configure-environment-variables) above) - both read the
+`youtube_tokens` table, so they stay off by default for consumers with no SQL
+database. `youtube:sync-videos` is not part of this package and is shown below
+only as an example of adding your own scheduled command alongside it:
 
 ```php
 protected function schedule(Schedule $schedule)

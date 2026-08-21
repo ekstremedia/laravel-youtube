@@ -1,0 +1,55 @@
+{
+  "id": "UCsXVk37bltHxD1rDPwtNM8Q",
+  "channel": "Kurzgesagt – In a Nutshell",
+  "channel_id": "UCsXVk37bltHxD1rDPwtNM8Q",
+  "title": "Kurzgesagt – In a Nutshell - Videos",
+  "channel_url": "https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q",
+  "uploader": "Kurzgesagt – In a Nutshell",
+  "uploader_id": "@kurzgesagt",
+  "uploader_url": "https://www.youtube.com/@kurzgesagt",
+  "channel_follower_count": 25500000,
+  "channel_is_verified": true,
+  "description": "Animation videos explaining things with optimistic nihilism.",
+  "thumbnails": [
+    {
+      "id": "0",
+      "url": "https://yt3.googleusercontent.com/banner-1060x175.jpg",
+      "width": 1060,
+      "height": 175,
+      "preference": -10
+    },
+    {
+      "id": "banner_uncropped",
+      "url": "https://yt3.googleusercontent.com/banner-uncropped.jpg",
+      "preference": -5
+    },
+    {
+      "id": "7",
+      "url": "https://yt3.googleusercontent.com/avatar-900x900.jpg",
+      "width": 900,
+      "height": 900
+    },
+    {
+      "id": "avatar_uncropped",
+      "url": "https://yt3.googleusercontent.com/avatar-uncropped.jpg",
+      "preference": 1
+    }
+  ],
+  "entries": [
+    {
+      "id": "Cyl3X88KEgg",
+      "title": "Why Humanity Will Never Leave The Solar System",
+      "duration": 848,
+      "view_count": 5900000,
+      "timestamp": null,
+      "_type": "url",
+      "ie_key": "Youtube",
+      "url": "https://www.youtube.com/watch?v=Cyl3X88KEgg"
+    }
+  ],
+  "availability": "public",
+  "_type": "playlist",
+  "extractor": "youtube:tab",
+  "extractor_key": "YoutubeTab",
+  "webpage_url": "https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q/videos"
+}

@@ -9,6 +9,7 @@ use Ekstremedia\LaravelYouTube\Services\AuthService;
 use Ekstremedia\LaravelYouTube\Services\TokenManager;
 use Ekstremedia\LaravelYouTube\Services\YouTubeService;
 use Ekstremedia\LaravelYouTube\Transcript\CaptionTrackSelector;
+use Ekstremedia\LaravelYouTube\Transcript\ChannelLister;
 use Ekstremedia\LaravelYouTube\Transcript\SymfonyYtDlpRunner;
 use Ekstremedia\LaravelYouTube\Transcript\TranscriptFetcher;
 use Ekstremedia\LaravelYouTube\Transcript\YtDlpRunner;
@@ -70,6 +71,15 @@ class YouTubeServiceProvider extends ServiceProvider
                 $app->make(YtDlpRunner::class),
                 new CaptionTrackSelector,
                 $app['config']['youtube.transcript']
+            );
+        });
+
+        // Register the OAuth-free channel resolver/lister, sharing the
+        // same YtDlpRunner seam as TranscriptFetcher.
+        $this->app->singleton(ChannelLister::class, function ($app) {
+            return new ChannelLister(
+                $app->make(YtDlpRunner::class),
+                $app['config']['youtube.channel']
             );
         });
     }

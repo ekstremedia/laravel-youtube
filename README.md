@@ -20,6 +20,7 @@ A comprehensive Laravel package for YouTube API v3 integration with OAuth2 authe
 - 🎬 **Playlist Operations** - Create, manage, and organize video playlists
 - 💬 **Caption/Subtitle Support** - Upload, manage, and download captions in multiple formats
 - 📝 **OAuth-Free Transcript Fetching** - Read any public video's spoken text via `yt-dlp`, no OAuth needed
+- 📇 **OAuth-Free Channel Resolution & Uploads Listing** - Resolve a channel URL/handle/id and list every video it has uploaded via `yt-dlp`, no OAuth needed
 - 📍 **Location & Recording Details** - Geotag videos with coordinates and recording dates
 - 🔄 **Queue Support** - Background video uploads via Laravel jobs
 - 🎯 **Rate Limiting** - Built-in rate limiting to respect API quotas
@@ -654,6 +655,83 @@ The package deliberately does **no caching of its own** - that decision (TTL, st
 belongs to the consuming application, which knows how often a given transcript actually changes.
 Cache the `TranscriptResult` (or at least its `cues`) aggressively; do not call `fetch()` again for
 a video you have already fetched unless you have a reason to believe the captions changed.
+
+### Channel Resolution and Uploads Listing (OAuth-Free)
+
+`ChannelLister` is the channel-level counterpart to `YouTubeTranscript`: given a channel URL,
+handle, or id, it resolves the channel's identity and lists every video it has uploaded - no OAuth
+credentials, and no media ever downloaded, only `yt-dlp --flat-playlist` metadata. It shares the
+same `YtDlpRunner` process seam as `TranscriptFetcher`, so it needs the same `yt-dlp` prerequisite
+described above (a JavaScript runtime is not required for this feature - flat-playlist listings do
+not need one).
+
+```php
+use Ekstremedia\LaravelYouTube\Transcript\ChannelLister;
+
+$lister = app(ChannelLister::class);
+
+// Accepts a bare channel id, a bare @handle, or a youtube.com/@handle,
+// /channel/UC..., /c/Name, or /user/Name URL.
+$channel = $lister->resolve('https://www.youtube.com/@kurzgesagt');
+
+echo $channel->channelId;         // UCsXVk37bltHxD1rDPwtNM8Q
+echo $channel->title;
+echo $channel->thumbnailUrl;
+echo $channel->uploadsPlaylistId; // UUsXVk37bltHxD1rDPwtNM8Q
+
+// Pages the channel's uploads playlist (includes Shorts - see note
+// below), one yt-dlp spawn per page, until a page returns fewer entries
+// than requested. Bounded by config('youtube.channel.max_pages') even if
+// every page comes back full.
+foreach ($lister->listUploads($channel->channelId) as $video) {
+    echo $video->videoId;
+    echo $video->title;
+    echo $video->durationSeconds; // ?int - flat-playlist listings don't report an upload date
+    echo $video->viewCount;       // ?int
+}
+```
+
+`resolve()` returns a `ResolvedChannel` (`channelId`, `title`, `thumbnailUrl`,
+`uploadsPlaylistId`). `listUploads()` returns an array of `ChannelVideo`
+(`videoId`, `title`, `durationSeconds`, `viewCount`) - `videoId` is exactly what
+`YouTubeTranscript::fetch()` accepts, so a caller can go straight from a channel to every one of
+its transcripts.
+
+**A channel's uploads playlist and its "/videos" tab are not the same listing** - measured directly
+(2026-08-21): the uploads playlist (`UC` → `UU` in the channel id, YouTube's own long-standing
+convention) includes Shorts, which the current `/videos` tab excludes. `listUploads()` uses the
+uploads playlist so "every video it has uploaded" is actually every video.
+
+#### Configuration
+
+```php
+// config/youtube.php
+'channel' => [
+    'binary' => env('YOUTUBE_YTDLP_BINARY', 'yt-dlp'),
+    'process_timeout' => (int) env('YOUTUBE_YTDLP_CHANNEL_TIMEOUT', 60),
+    'page_size' => (int) env('YOUTUBE_CHANNEL_PAGE_SIZE', 200),
+    'max_pages' => (int) env('YOUTUBE_CHANNEL_MAX_PAGES', 100),
+],
+```
+
+| Env var | Default | Meaning |
+|---|---|---|
+| `YOUTUBE_YTDLP_BINARY` | `yt-dlp` | Binary name or path (shared with the transcript feature) |
+| `YOUTUBE_YTDLP_CHANNEL_TIMEOUT` | `60` | Seconds allowed for each yt-dlp subprocess (one per page) |
+| `YOUTUBE_CHANNEL_PAGE_SIZE` | `200` | Uploads requested per `--playlist-items` page |
+| `YOUTUBE_CHANNEL_MAX_PAGES` | `100` | Hard cap on pages requested per `listUploads()` call - a backstop, not an expected ceiling |
+
+#### Exceptions
+
+Also under `Ekstremedia\LaravelYouTube\Exceptions\Transcript`:
+
+| Exception | Means |
+|---|---|
+| `InvalidChannelReference` | The given input is not a bare channel id/handle or a recognised channel URL |
+| `ChannelUnavailable` | The reference was well-formed but yt-dlp could not find the channel (404/"not found") |
+| `RateLimited` | YouTube returned HTTP 429 for a listing request; retry later |
+| `YtDlpUnavailable` | The `yt-dlp` binary itself could not be executed |
+| `YtDlpFailed` | `yt-dlp` ran but failed for a reason that doesn't map to a more specific exception above |
 
 ### Background Jobs & Queues
 

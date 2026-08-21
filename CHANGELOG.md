@@ -11,6 +11,43 @@ First stable version of Laravel Youtube upload package
 
 ## [Unreleased](https://github.com/ekstremedia/laravel-youtube/compare/v1.1.0 - First version released...HEAD)
 
+## [1.3.0](https://github.com/ekstremedia/laravel-youtube/compare/v1.2.1...v1.3.0) - 2026-08-21
+
+### Added
+
+- **OAuth-Free Channel Resolution and Uploads Listing**: New `ChannelLister`, sharing the same
+  `YtDlpRunner` seam as `TranscriptFetcher`, resolves a channel URL/handle/id and lists every
+  video it has uploaded, without OAuth credentials.
+- `ChannelLister::resolve(string $input): ResolvedChannel` - one `yt-dlp` metadata dump; accepts
+  a bare channel id, a bare `@handle`, or a `youtube.com/@handle`, `/channel/UC...`, `/c/Name`, or
+  `/user/Name` URL. Returns `ResolvedChannel` (`channelId`, `title`, `thumbnailUrl`,
+  `uploadsPlaylistId`).
+- `ChannelLister::listUploads(string $channelId, ?int $pageSize = null, ?int $maxPages = null): array<ChannelVideo>` -
+  pages a channel's uploads playlist via `--playlist-items {start}-{end}`, one `yt-dlp` spawn per
+  page, stopping as soon as a page returns fewer entries than requested. `ChannelVideo` carries
+  `videoId`, `title`, `durationSeconds`, `viewCount`.
+- `ChannelReference::parse()` accepts a bare channel id (`^UC[0-9A-Za-z_-]{22}$`), a bare
+  `@handle`, or any of the URL shapes above, validated against a strict per-shape charset and an
+  exact host allowlist before anything reaches a yt-dlp argument.
+- New `channel` block in `config/youtube.php` (`binary`, `process_timeout`, `page_size`,
+  `max_pages`), overridable via `YOUTUBE_YTDLP_CHANNEL_TIMEOUT`, `YOUTUBE_CHANNEL_PAGE_SIZE`,
+  `YOUTUBE_CHANNEL_MAX_PAGES`.
+- New exceptions under `Ekstremedia\LaravelYouTube\Exceptions\Transcript`:
+  `InvalidChannelReference`, `ChannelUnavailable`. Reuses `RateLimited`, `YtDlpFailed`,
+  `YtDlpUnavailable` from the transcript feature - both features share the same yt-dlp process
+  outcomes.
+
+### Notes
+
+- Measured directly against real channels (2026-08-21): a channel's "uploads" playlist
+  (`UC` → `UU` in the channel id) and its "/videos" tab are *not* the same listing - the
+  uploads playlist includes Shorts, which the current "/videos" tab excludes. `listUploads()`
+  deliberately uses the uploads playlist so "every video it has uploaded" is accurate.
+- A single unbounded `yt-dlp -J --flat-playlist` call *does* return an entire channel's uploads in
+  one process (confirmed up to 6,507 entries in ~65s) - `listUploads()` still pages in fixed-size
+  chunks anyway, so a single spawn's runtime is bounded and `process_timeout` applies per page
+  rather than to one unbounded call.
+
 ## [1.2.0](https://github.com/ekstremedia/laravel-youtube/compare/v1.1.0...v1.2.0) - 2026-08-14
 
 ### Added

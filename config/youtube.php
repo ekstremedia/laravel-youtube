@@ -233,4 +233,27 @@ return [
         'max_duration' => (int) env('YOUTUBE_TRANSCRIPT_MAX_DURATION', 14400), // 4h
         'preferred_languages' => ['nb', 'no', 'nn', 'en'],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Channel resolution and uploads listing (OAuth-free)
+    |--------------------------------------------------------------------------
+    |
+    | Resolves a channel URL/handle/id to its identity and lists every video
+    | it has uploaded, via yt-dlp's `--flat-playlist` metadata mode. No media
+    | is ever downloaded. See src/Transcript/ChannelLister.php.
+    |
+    | page_size: how many playlist items ("--playlist-items {n}-{n+page_size-1}")
+    |   listUploads() requests per yt-dlp spawn.
+    | max_pages: a hard cap on how many pages listUploads() will request for a
+    |   single channel, regardless of how many uploads it appears to have -
+    |   a backstop against an unbounded loop, not a expected ceiling.
+    |
+    */
+    'channel' => [
+        'binary' => env('YOUTUBE_YTDLP_BINARY', 'yt-dlp'),
+        'process_timeout' => (int) env('YOUTUBE_YTDLP_CHANNEL_TIMEOUT', 60),
+        'page_size' => (int) env('YOUTUBE_CHANNEL_PAGE_SIZE', 200),
+        'max_pages' => (int) env('YOUTUBE_CHANNEL_MAX_PAGES', 100),
+    ],
 ];

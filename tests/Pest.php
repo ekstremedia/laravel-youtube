@@ -70,3 +70,22 @@ function ytdlpMetadataFixture(array $overrides = []): array
 
     return array_replace($metadata, $overrides);
 }
+
+/**
+ * The trimmed, signature-redacted yt-dlp `-J --flat-playlist` channel
+ * listing dump used by the ChannelLister tests, decoded to an array.
+ * Pass $overrides to shallow-merge in a scenario-specific edit without
+ * touching the committed fixture file.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function channelMetadataFixture(array $overrides = []): array
+{
+    $path = __DIR__ . '/fixtures/channel/channel_metadata.json';
+
+    /** @var array<string, mixed> $metadata */
+    $metadata = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+
+    return array_replace($metadata, $overrides);
+}

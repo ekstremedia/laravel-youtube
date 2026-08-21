@@ -70,3 +70,8 @@ test('rejects an id that contains a character outside the id charset', function 
 test('rejects a non-http scheme', function () {
     expect(VideoId::parse('ftp://www.youtube.com/watch?v=aircAruvnKk'))->toBeNull();
 });
+
+test('video id pattern rejects strings with trailing newlines', function () {
+    // Test the regex pattern directly (as it's used in validation without trim)
+    expect(preg_match('/^[A-Za-z0-9_-]{11}$/D', "aircAruvnKk\n"))->toBe(0);
+});

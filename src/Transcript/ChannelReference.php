@@ -26,7 +26,7 @@ final class ChannelReference
      * input, the same posture TranscriptFetcher takes toward it - see
      * assertSafeCaptionUrl()).
      */
-    public const CHANNEL_ID_PATTERN = '/^UC[0-9A-Za-z_-]{22}$/';
+    public const CHANNEL_ID_PATTERN = '/^UC[0-9A-Za-z_-]{22}$/D';
 
     /**
      * A YouTube handle: "@" followed by 3-30 characters of letters,
@@ -37,7 +37,7 @@ final class ChannelReference
      * needs to be tight enough that nothing outside this charset ever
      * reaches argv, not a full replica of YouTube's own validator.
      */
-    private const HANDLE_PATTERN = '/^@[A-Za-z0-9_.-]{3,30}$/';
+    private const HANDLE_PATTERN = '/^@[A-Za-z0-9_.-]{3,30}$/D';
 
     /**
      * A legacy custom URL ("/c/Name") or legacy username ("/user/Name")
@@ -46,7 +46,7 @@ final class ChannelReference
      * no longer issues new ones of either kind, but old channels still
      * resolve through them.
      */
-    private const CUSTOM_SEGMENT_PATTERN = '/^[A-Za-z0-9_-]{1,100}$/';
+    private const CUSTOM_SEGMENT_PATTERN = '/^[A-Za-z0-9_-]{1,100}$/D';
 
     /**
      * Hosts allowed to resolve a channel reference from, exactly - never

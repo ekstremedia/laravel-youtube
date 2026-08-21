@@ -13,7 +13,7 @@ namespace Ekstremedia\LaravelYouTube\Transcript;
  */
 final class VideoId
 {
-    private const ID_PATTERN = '/^[A-Za-z0-9_-]{11}$/';
+    private const ID_PATTERN = '/^[A-Za-z0-9_-]{11}$/D';
 
     /**
      * Hosts allowed to resolve a video ID from, exactly - never matched
